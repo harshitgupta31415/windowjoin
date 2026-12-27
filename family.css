@@ -1,0 +1,36 @@
+/* Bloodstride shared navigation, palette and reading rhythm */
+:root{color-scheme:dark;--red:#ff513e;--ink:#100508;--line:#562026;--card:#210b10}
+body{background-color:#100508;background-image:radial-gradient(ellipse 66vw 550px at 76% 220px,#69091385,transparent);background-repeat:no-repeat}
+.family,.family *{box-sizing:border-box}
+.family{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:6;padding:12px max(5vw,16px);background:#180709;border-bottom:1px solid #611825;color:#fff1e9;font:500 14px/1.45 system-ui,sans-serif}
+.family a{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none}
+.family a:hover{color:#ff9981}
+.family a:first-child{font-weight:700;letter-spacing:-.3px;margin-right:auto}
+.family svg{width:18px;height:22px}
+.family select{font:inherit;min-height:32px;width:auto;max-width:42vw;padding:4px 10px;color:#ffe7df;background:#320c13;border:1px solid #7f2934;border-radius:6px;cursor:pointer}
+.family a:focus-visible,.family select:focus-visible{outline:2px solid #ff936e;outline-offset:4px}
+@media(max-width:700px){.family a:not(:first-child){display:none}.family{font-size:13px}}
+body.library{width:auto;margin:0;background-color:#100508;color:#fff5eb;font:16px/1.55 Space,system-ui,sans-serif}
+.library main,.library header{width:min(1120px,90%);margin:auto}
+.library header{justify-content:flex-start;gap:24px;font-size:14px}
+.library header a:last-child{margin-left:auto}
+.library .hero3{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:center;padding:32px 0 42px}
+.library .hero3 h1{font-size:clamp(48px,6.7vw,94px);letter-spacing:-.075em;margin:16px 0;line-height:1.04}
+.library .hero3 p{font-size:clamp(17px,1.6vw,21px);max-width:38ch;color:#e7c9c5}
+.library .eyeline{font:600 12px monospace;letter-spacing:1.6px;text-transform:uppercase;color:#ff8468}
+.library .primary{display:inline-block;color:white;background:#bf201c;padding:12px 19px;border-radius:8px;border:1px solid #ff6b57;margin:10px 15px 0 0}
+.library figure{position:relative;margin:0;min-width:0;background:radial-gradient(ellipse,#9d0b2444,transparent 70%)}
+.library #rotate{position:absolute;right:0;bottom:0;font:12px monospace;padding:8px 12px;color:#ffb9a8;border:1px solid #812b32;background:#2d0d14;border-radius:18px;cursor:pointer}
+.library .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:56px}
+.library .features article{padding:23px;border:1px solid #65232c;border-radius:14px;background:linear-gradient(140deg,#340d14,#1c090c)}
+.library .features h3{margin:8px 0 4px;font-size:21px}
+.library .features p{font-size:15px;margin:0;color:#e4c4c0}
+.library section{background:#1c090d;border-color:#65232c}
+.library h2{font-size:clamp(28px,4vw,46px);letter-spacing:-.045em;line-height:1.12;margin:18px 0}
+.library .quick{padding:24px}
+.library pre{font-size:14px;padding:18px;background:#120507;border-radius:10px;overflow:auto}
+.library .github-star{display:inline-flex;gap:9px;align-items:center;border:1px solid #803038;border-radius:8px;padding:8px 13px}
+.library .github-star svg{width:17px;height:17px;fill:#ff785a}
+.library .star-extra{font:inherit}
+.library .star-count{color:#ffad98}
+@media(max-width:740px){.library .hero3,.library .features{grid-template-columns:1fr}.library .hero3 h1{font-size:clamp(42px,11vw,72px)}.library figure{max-width:410px;justify-self:center}.library header{gap:12px}.library .star-extra{display:none}.library .features{margin-bottom:30px}.library .hero3{padding-top:44px}}

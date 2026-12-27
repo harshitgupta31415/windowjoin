@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b090b">
+  <meta name="description" content="A reusable grouped time-series index written in Blood. Try as-of lookups in your browser and compare measured costs against pandas, Polars, DuckDB and Iceblood.">
+  <title>Windowjoin — Grouped time-series lookups</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="sculpture.mjs"></script>
+  <script type="module" src="main.mjs"></script>
+<script defer src="./github-stars.js"></script>
+<link rel="stylesheet" href="./family.css"><script defer src="./family.js"></script>
+</head>
+<body>
+<div class="family" role="navigation" aria-label="Bloodstride projects">
+<a href="https://bloodstride-labs.vercel.app/"><svg aria-hidden="true" viewBox="0 0 20 26"><path fill="#ff4d37" d="M10 0C8 6 1 11 1 17a9 9 0 0018 0C19 11 12 6 10 0Z"/><path fill="#8a0c1c" d="M10 9v15c9-2 8-8 0-15Z"/></svg>Bloodstride Labs</a>
+<a href="https://bloodstride-labs.vercel.app/#measurements">Compare</a><a href="https://bloodstride-labs.vercel.app/contribute">Contribute</a>
+<select aria-label="Switch project"><option value="https://bloodstride-labs.vercel.app/#projects">All projects</option><option value="https://maskstride.vercel.app/" >Maskstride</option><option value="https://framegate.vercel.app/" >Framegate</option><option value="https://windowjoin.vercel.app/" selected>Windowjoin</option><option value="https://pulse-asgi.vercel.app/" >Pulse ASGI</option><option value="https://bloodstride-labs.vercel.app/runmask" >Runmask</option><option value="https://bloodstride-labs.vercel.app/peakstride" >Peakstride</option><option value="https://bloodstride-labs.vercel.app/bloodframe" >Bloodframe</option></select></div>
+  <header class="wrap">
+    <a href="#" class="brand"><img src="logo.svg" width="37" height="37" alt="">Windowjoin</a>
+    <nav><a href="#lookup">Playground</a><a href="#cost">Benchmarks</a><a href="#install">Install</a></nav>
+    <a class="github-star" data-star-repo="Bloodstride-Labs/windowjoin" href="https://github.com/Bloodstride-Labs/windowjoin" aria-label="Star windowjoin on GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 18l-6.2 3.1L7 14.2 2 9.3l6.9-1Z"/></svg>Star<small class="star-extra">on GitHub</small><span class="star-count" hidden></span></a>
+  </header>
+  <main>
+    <section class="wrap hero">
+      <div class="copy">
+        <div class="eyebrow"><i></i>Bloodstride Labs <b>/</b> v0.6.0</div>
+        <h1>Index once.<br><em>Query often.</em></h1>
+        <p>Find the closest event in each group. Windowjoin turns a fixed time series into a reusable index and returns the original row positions.</p>
+        <div class="buttons"><a class="action" href="#install">Get started <span>↓</span></a><a class="action alt" href="#lookup">Try a lookup <span>→</span></a></div>
+      </div>
+      <div class="art">
+        <canvas id="sculpture" aria-label="A rotating knot made of interleaved red metal rings"></canvas>
+        <button id="motion" hidden></button>
+      </div>
+    </section>
+    <div class="strip"><div class="wrap">
+      <span>Written in <strong>Blood</strong></span><span>Arrays <strong>NumPy</strong></span>
+      <span>Columns <strong>Arrow</strong></span><span>Browser <strong>WebAssembly</strong></span>
+    </div></div>
+    <section id="lookup" class="wrap panel">
+      <div class="eyebrow"><b>01</b> Playground</div>
+      <h2>Which row matches?</h2>
+      <p>Move the probe or select an event. The two large examples each run 524,288 events across 65,536 stations in your browser. With replacement, a station can appear several times at one tick and skip another.</p>
+      <div class="demo-switch" role="group" aria-label="Example snapshot">
+        <button type="button" id="small" aria-pressed="true">12 events</button>
+        <button type="button" id="rounds" aria-pressed="false">Shuffled rounds</button>
+        <button type="button" id="stream" aria-pressed="false">With replacement</button>
+      </div>
+      <div class="studio">
+        <div class="controls">
+          <label>Group<select id="group"><option value="0">Station A</option><option value="1">Station B</option></select></label>
+          <label>Direction<select id="direction"><option value="0">Backward</option><option value="1">Forward</option><option value="2" selected>Nearest</option></select></label>
+          <label>Tolerance<select id="tol"><option value="100">Unlimited</option><option value="2">2 ticks</option><option value="10">10 ticks</option><option value="20">20 ticks</option></select></label>
+          <label class="check"><input id="exact" type="checkbox" checked>Allow exact matches</label>
+        </div>
+        <div class="plot">
+          <div id="dataset"></div>
+          <div class="readout"><label for="time">Probe at <output id="tick">52</output></label><strong id="answer" aria-live="polite">Loading…</strong></div>
+          <div id="track"></div>
+          <input id="time" type="range" min="0" max="100" value="52">
+          <div class="ends"><span>0</span><span>Time in ticks</span><span>100</span></div>
+          <div id="explain"></div>
+        </div>
+      </div>
+    </section>
+    <section id="cost" class="wrap panel">
+      <div class="eyebrow"><b>02</b> Benchmarks</div>
+      <h2>When visits repeat.</h2>
+      <p>Compare 65,536 irregular signed IDs sampled with replacement after one complete sweep or from the first row. Times include conversion, construction and the selected backward queries.</p>
+      <div class="choices">
+        <label>Snapshot<select id="rows"><option value="1000000">1M rows</option><option value="10000000" selected>10M rows</option></select></label>
+        <label>Group IDs<select id="codes"><option value="random">With replacement</option><option value="iid">Random from start</option><option value="shuffled">65,536 shuffled</option><option value="many">65,536 fixed</option><option value="irregular">Irregular int64</option><option value="wide">Wide signed</option><option value="compact">Compact</option></select></label>
+        <label>Distribution<select id="shape"><option value="uniform">Uniform</option><option value="skew">90% in one group</option></select></label>
+        <label>Probes per batch<select id="width"><option value="1024">1,024</option><option value="1000000">1,000,000</option></select></label>
+        <label>Measurement<select id="batches"><option value="fresh" selected>First call · 5 trials</option><option value="0">1 warm batch</option><option value="1">10 warm batches</option><option value="2">100 warm batches</option></select></label>
+      </div>
+      <dl class="metrics">
+        <div><dt>Windowjoin total</dt><dd id="total">…</dd></div>
+        <div><dt>Compared with 0.5.0</dt><dd id="change">…</dd></div>
+        <div><dt>Retained index</dt><dd id="memory">…</dd></div>
+      </dl>
+      <p id="layout"></p>
+      <div class="coverage"><span id="scopeNote"></span> <button type="button" id="useCompact">Show the compact comparison →</button></div>
+      <div id="chart" aria-live="polite"></div>
+      <p id="finding"></p>
+      <a class="textlink" href="https://github.com/Bloodstride-Labs/windowjoin/tree/main/benchmarks">Protocol, break-even tables and raw data ↗</a>
+    </section>
+    <section id="install" class="wrap panel">
+      <div class="eyebrow"><b>03</b> Install</div>
+      <h2>Build your first index.</h2>
+      <p>Use Python 3.10+ and an x86-64-v3 CPU. Release wheels target Windows x64 and Linux x64 tested on Ubuntu 24.04. Install PyArrow separately for nullable Arrow results.</p>
+      <div class="installbar">
+        <select aria-label="Platform" id="platform"><option value="win_amd64">Windows</option><option value="linux_x86_64">Linux</option></select>
+        <button id="clipboard" class="action">Copy command</button>
+      </div>
+      <pre id="command"></pre>
+      <pre><code><em>from</em> windowjoin <em>import</em> Index
+
+idx = Index([-1000001, 938111, -1000001], [10, 12, 20])
+idx.query([-1000001, 938111], [16, 9], direction=<mark>"nearest"</mark>)
+<small># array([2, 1])</small></code></pre>
+      <a class="textlink" href="https://github.com/Bloodstride-Labs/windowjoin/blob/main/docs/API.md">Read the API reference ↗</a>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="#"><img src="logo.svg" width="30" height="30" alt="">Windowjoin</a><a href="https://github.com/Bloodstride-Labs">Bloodstride Labs ↗</a><a href="https://github.com/Bloodstride-Labs/windowjoin/releases/latest">Releases ↗</a></footer>
+</body>
+</html>
