@@ -1,0 +1,50 @@
+name: Publish reviewed site
+on:
+  schedule:
+    - cron: '52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-reviewed-site
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'harshitgupta31415/windowjoin' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Copy the upstream static tree without running upstream code
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=harshitgupta31415/production
+          git fetch --no-tags --depth=1 https://github.com/Bloodstride-Labs/windowjoin.git refs/heads/main
+          source=$(git rev-parse FETCH_HEAD)
+          tree=$(git rev-parse "$source:site")
+          git cat-file -e "$tree:index.html"
+          if git ls-tree -r "$tree" | grep -E '^(120000|160000)|[[:space:]](\.github|api|\.vercel|node_modules)/|[[:space:]](vercel.json)$' > /dev/null; then
+            echo 'Unexpected build files, links or functions in static site'
+            exit 1
+          fi
+          git read-tree "$tree"
+          git update-index --force-remove README.md package.json
+          git show "$source:vercel.json" | jq '{headers}' > "$RUNNER_TEMP/config.json"
+          blob=$(git hash-object -w "$RUNNER_TEMP/config.json")
+          git update-index --add --cacheinfo "100644,$blob,vercel.json"
+          tree=$(git write-tree)
+          parents=()
+          if git ls-remote --exit-code origin "refs/heads/$target" > /dev/null; then
+            git fetch --no-tags --depth=1 origin "refs/heads/$target"
+            old=$(git rev-parse FETCH_HEAD)
+            if [[ $(git rev-parse "$old^{tree}") == "$tree" ]]; then
+              echo 'Production already matches upstream'
+              exit 0
+            fi
+            parents=(-p "$old")
+          fi
+          git config user.name harshitgupta31415
+          git config user.email 249720353+harshitgupta31415@users.noreply.github.com
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish Bloodstride-Labs/windowjoin@$source")
+          git push origin "$commit:refs/heads/$target"
